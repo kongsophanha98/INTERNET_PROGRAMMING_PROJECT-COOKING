@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
 import { recipesApi } from '../api/recipesApi';
+import { useRouter } from 'vue-router';
+const router = useRouter();
 
 const form = reactive({
   title: '',
