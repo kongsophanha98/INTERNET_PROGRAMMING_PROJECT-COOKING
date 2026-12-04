@@ -1,0 +1,53 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Ingredient {
+  id        Int                @id @default(autoincrement())
+  name      String             @unique
+  unit      String
+  recipes   RecipeIngredient[]
+  createdAt DateTime           @default(now())
+}
+
+model Recipe {
+  id          Int                @id @default(autoincrement())
+  title       String
+  description String?
+  ingredients RecipeIngredient[]
+  bookings    Booking[]
+  createdAt   DateTime           @default(now())
+}
+
+model RecipeIngredient {
+  id           Int        @id @default(autoincrement())
+  recipeId     Int
+  ingredientId Int
+  quantity     Float
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, ingredientId])
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  recipeId  Int
+  guestName String
+  servings  Int      @default(1)
+  bookedAt  DateTime @default(now())
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
